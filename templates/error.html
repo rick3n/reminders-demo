@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Fout {{ code }}{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Fout {{ code }}</h1>
+    <p>{{ message }}</p>
+    <p><a class="btn" href="{{ url_for('index') }}">Terug naar overzicht</a></p>
+</section>
+{% endblock %}

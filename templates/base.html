@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Herinneringen{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Herinneringen</a>
+        <nav class="nav">
+            {% if current_user %}
+                <span class="user">Ingelogd als <strong>{{ current_user.username }}</strong></span>
+                <form action="{{ url_for('logout') }}" method="post" class="inline">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                    <button type="submit" class="link-button">Uitloggen</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}">Inloggen</a>
+                <a href="{{ url_for('register') }}">Registreren</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash" role="status" aria-live="polite">
+                {% for cat, msg in messages %}
+                    <li class="flash-{{ cat }}">{{ msg }}</li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <small>Demo app — DevSecOps baseline toegepast.</small>
+    </footer>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Mijn herinneringen{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Nieuwe herinnering</h1>
+    <form method="post" action="{{ url_for('create_reminder') }}" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+
+        <label for="text">Tekst</label>
+        <textarea id="text" name="text" maxlength="1000" rows="3" required></textarea>
+
+        <div class="row">
+            <div class="col">
+                <label for="remind_at">Herinner mij op (optioneel)</label>
+                <input id="remind_at" name="remind_at" type="datetime-local">
+            </div>
+            <div class="col">
+                <label for="tag">Categorie / tag (optioneel)</label>
+                <input id="tag" name="tag" type="text" maxlength="50"
+                       list="taglist" autocomplete="off">
+                <datalist id="taglist">
+                    {% for t in tags %}<option value="{{ t }}">{% endfor %}
+                </datalist>
+            </div>
+        </div>
+
+        <button type="submit" class="primary">Toevoegen</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Mijn herinneringen</h2>
+    <form method="get" action="{{ url_for('index') }}" class="filters">
+        <label for="q" class="sr-only">Zoek</label>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Zoek in teksten…">
+
+        <label for="tagfilter" class="sr-only">Filter op tag</label>
+        <select id="tagfilter" name="tag">
+            <option value="">Alle tags</option>
+            {% for t in tags %}
+                <option value="{{ t }}" {% if t == tag %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filteren</button>
+        {% if q or tag %}
+            <a class="muted" href="{{ url_for('index') }}">Wis filter</a>
+        {% endif %}
+    </form>
+
+    {% if reminders %}
+    <ul class="reminder-list">
+        {% for r in reminders %}
+        <li class="reminder">
+            <div class="reminder-body">
+                <p class="reminder-text">{{ r.text }}</p>
+                <p class="reminder-meta">
+                    {% if r.remind_at %}
+                        <span class="chip chip-date">⏰ {{ r.remind_at }}</span>
+                    {% endif %}
+                    {% if r.tag %}
+                        <span class="chip chip-tag">#{{ r.tag }}</span>
+                    {% endif %}
+                    <span class="muted">aangemaakt {{ r.created_at }}</span>
+                </p>
+            </div>
+            <div class="reminder-actions">
+                <a class="btn" href="{{ url_for('edit_reminder', rid=r.id) }}">Bewerk</a>
+                <form method="post" action="{{ url_for('delete_reminder', rid=r.id) }}"
+                      class="inline" data-confirm="Weet je het zeker?">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+                    <button type="submit" class="btn btn-danger">Verwijder</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <p class="muted">Nog geen herinneringen — voeg er hierboven één toe.</p>
+    {% endif %}
+</section>
+{% endblock %}

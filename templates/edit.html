@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Herinnering bewerken{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Herinnering bewerken</h1>
+    <form method="post" action="{{ url_for('edit_reminder', rid=reminder.id) }}" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+
+        <label for="text">Tekst</label>
+        <textarea id="text" name="text" maxlength="1000" rows="3" required
+                  >{{ reminder.text }}</textarea>
+
+        <div class="row">
+            <div class="col">
+                <label for="remind_at">Herinner mij op (optioneel)</label>
+                <input id="remind_at" name="remind_at" type="datetime-local"
+                       value="{% if reminder.remind_at %}{{ reminder.remind_at.replace(' ', 'T')[:16] }}{% endif %}">
+            </div>
+            <div class="col">
+                <label for="tag">Categorie / tag (optioneel)</label>
+                <input id="tag" name="tag" type="text" maxlength="50"
+                       value="{{ reminder.tag or '' }}">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="primary">Opslaan</button>
+            <a class="btn" href="{{ url_for('index') }}">Annuleren</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
